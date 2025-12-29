@@ -1,16 +1,15 @@
-from typing import Union
-from tracked_user import TrackedUser
+from typing import Union, TYPE_CHECKING
+from ..tracked_user import TrackedUser
 import discord
 from discord.ext import commands
 import datetime
 
+if TYPE_CHECKING:
+    from ..bot import WhereTF
 
 class Logger(commands.Cog):
     def __init__(self, bot):
-        self.bot = bot
-
-        
-
+        self.bot: WhereTF = bot
 
     @commands.Cog.listener()
     async def on_typing(self, channel: discord.abc.Messageable, user: Union[discord.User,discord.Member], when: datetime.datetime):
@@ -30,10 +29,12 @@ class Logger(commands.Cog):
             
     @commands.Cog.listener()
     async def on_reaction_add(self, reaction: discord.Reaction, user: Union[discord.User,discord.Member]):
-        self.bot.logged_users[str(user.id)] = TrackedUser(user=user, location=reaction.message.channel, when=datetime.datetime.now())
+        self.bot.logged_users[str(user.id)] = TrackedUser(user=user, location=reaction.message.channel, when=datetime.datetime.now(datetime.timezone.utc))
             
     @commands.Cog.listener()
     async def on_reaction_remove(self, reaction: discord.Reaction, user: Union[discord.User,discord.Member]):
-        self.bot.logged_users[str(user.id)] = TrackedUser(user=user, location=reaction.message.channel, when=datetime.datetime.now())
+        self.bot.logged_users[str(user.id)] = TrackedUser(user=user, location=reaction.message.channel, when=datetime.datetime.now(datetime.timezone.utc))
     
     
+async def setup(bot):
+    await bot.add_cog(Logger(bot))

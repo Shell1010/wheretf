@@ -1,2 +1,2 @@
-from bot import WhereTF
-from tracked_user import TrackedUser
+from .bot import WhereTF
+from .tracked_user import TrackedUser
